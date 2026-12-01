@@ -1,5 +1,6 @@
+import { isAxiosError } from "axios";
 import { TUserData } from "../contexts/AuthContext";
-import axiosClient from "./config/axiosClient";
+import axiosClient, { authClient } from "./config/axiosClient";
 import {
   TCategories,
   THome,
@@ -70,7 +71,9 @@ export const frontendApi = {
   },
   getPromoCode: async (code: string): Promise<TPromoCode | null> => {
     try {
-      const response = await axiosClient.get(`/promocode-check?code=${code}`);
+      const response = await axiosClient.get("/promocode-check", {
+        params: { code },
+      });
       return response.data.data;
     } catch (error) {
       console.log(error);
@@ -79,9 +82,9 @@ export const frontendApi = {
   },
   getPinCode: async (pincode: string): Promise<TPromoCode | null> => {
     try {
-      const response = await axiosClient.get(
-        `/pincode-check?pincode=${pincode}`,
-      );
+      const response = await authClient.get("/pincode-check", {
+        params: { pincode },
+      });
       return response.data.data;
     } catch (error) {
       console.log(error);
@@ -90,8 +93,8 @@ export const frontendApi = {
   },
   getPincodeDetails: async (pincode: string): Promise<{state: string; city: string} | null> => {
     try {
-      const response = await axiosClient.get(
-        `/pincode/${pincode}`,
+      const response = await authClient.get(
+        `/pincode/${encodeURIComponent(pincode)}`,
       );
       return response.data;
     } catch (error) {
@@ -101,7 +104,9 @@ export const frontendApi = {
   },
   getShopInnerPage: async (slug: string): Promise<TShopInner | null> => {
     try {
-      const response = await axiosClient.get(`/product-details/${slug}`);
+      const response = await axiosClient.get(
+        `/product-details/${encodeURIComponent(slug)}`,
+      );
       return response.data.data;
     } catch (error) {
       console.log(error);
@@ -146,19 +151,22 @@ export const frontendApi = {
   }): Promise<{
     success: boolean;
     message: string;
+    status?: number;
     data?: {
       is_registration_needed?: boolean;
       phone_code?: string;
       phone_number?: string;
-      token: string;
       user?: TUserData;
     };
   } | null> => {
     try {
-      const response = await axiosClient.post("/verify-otp", body);
+      const response = await authClient.post("/verify-otp", body);
       return response.data;
     } catch (error) {
       console.error(error);
+      if (isAxiosError(error) && error.response?.status === 429) {
+        return { success: false, message: "", status: 429 };
+      }
       return null;
     }
   },
@@ -176,7 +184,7 @@ export const frontendApi = {
     data?: { user: TUserData };
   } | null> => {
     try {
-      const response = await axiosClient.post("/customer-address", body);
+      const response = await authClient.post("/customer-address", body);
       return response.data;
     } catch (error) {
       console.error("Error creating address:", error);
@@ -185,7 +193,7 @@ export const frontendApi = {
   },
   getCustomerAddress: async (): Promise<{} | null> => {
     try {
-      const response = await axiosClient.get("/customer-address");
+      const response = await authClient.get("/customer-address");
       return response.data.data;
     } catch (error) {
       console.log(error);
@@ -204,7 +212,10 @@ export const frontendApi = {
     },
   ): Promise<{} | null> => {
     try {
-      const response = await axiosClient.put(`/customer-address/${id}`, data);
+      const response = await authClient.put(
+        `/customer-address/${encodeURIComponent(id)}`,
+        data,
+      );
       return response.data.data;
     } catch (error) {
       console.log(error);
@@ -252,7 +263,7 @@ export const frontendApi = {
     status: string;
   } | null> => {
     try {
-      const response = await axiosClient.post("/create-order", body);
+      const response = await authClient.post("/create-order", body);
       // console.log(response);
       return response.data;
     } catch (error) {
@@ -266,7 +277,7 @@ export const frontendApi = {
   }): Promise<TOrderHistoryResponse> => {
     // Errors are intentionally not swallowed here: the orders page needs to
     // tell a 401 (session expired) apart from a network failure.
-    const response = await axiosClient.get("/orders/history", {
+    const response = await authClient.get("/orders/history", {
       params: {
         page: params?.page ?? 1,
         per_page: params?.per_page ?? 10,
@@ -283,8 +294,26 @@ export const frontendApi = {
       },
     };
   },
+  logout: async (): Promise<void> => {
+    try {
+      await authClient.post("/logout");
+    } catch (error) {
+      console.log(error);
+    }
+  },
+  sessionStatus: async (): Promise<boolean> => {
+    try {
+      const response = await authClient.get("/status");
+      return !!response.data?.authenticated;
+    } catch (error) {
+      console.log(error);
+      return false;
+    }
+  },
   getOrderDetails: async (orderId: string) => {
-    const response = await axiosClient.get(`/order-details/${orderId}`);
+    const response = await axiosClient.get(
+      `/order-details/${encodeURIComponent(orderId)}`,
+    );
     return response.data;
   },
   orderAvailabilityCheck: async (): Promise<{
@@ -293,8 +322,6 @@ export const frontendApi = {
   } | null> => {
     try {
       const response = await axiosClient.get("/delivery-acceptance-status");
-
-      console.log("Order availability response:", response);
       return response.data;
     } catch (error) {
       console.error("Error checking order availability:", error);

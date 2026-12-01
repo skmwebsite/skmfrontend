@@ -271,14 +271,6 @@ const OrderCard = ({ order }: { order: TOrderHistory }) => {
                         : "Free"}
                     </span>
                   </div>
-                  {order.tax > 0 && (
-                    <div className="flex justify-between">
-                      <span className="text-[#1A1A1ABF]">Tax</span>
-                      <span className="font-medium">
-                        ₹{order.tax.toFixed(2)}
-                      </span>
-                    </div>
-                  )}
                   <div className="h-[1px] bg-[#00000014] !my-[0.625rem]" />
                   <div className="flex justify-between ~text-[0.75rem]/[1rem] font-semibold">
                     <span>
@@ -286,6 +278,12 @@ const OrderCard = ({ order }: { order: TOrderHistory }) => {
                     </span>
                     <span className="text-main">₹{order.total.toFixed(2)}</span>
                   </div>
+                  {order.tax > 0 && (
+                    <div className="flex justify-between text-[#1A1A1ABF]">
+                      <span>Includes GST</span>
+                      <span>₹{order.tax.toFixed(2)}</span>
+                    </div>
+                  )}
                 </div>
               </div>
             </div>

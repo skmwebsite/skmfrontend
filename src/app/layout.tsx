@@ -34,9 +34,6 @@ export async function generateMetadata(): Promise<Metadata> {
     description: seo.meta_description,
     keywords: seo.meta_keywords,
     metadataBase: new URL(absoluteBaseUrl),
-    alternates: {
-      canonical: "/",
-    },
     robots: { index: true, follow: true },
   };
 }

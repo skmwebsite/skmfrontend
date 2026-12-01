@@ -1,6 +1,6 @@
 import React from "react";
 
-export default function cartStorage(
+export default function useCartStorage(
   key: string,
   initialValue: string
 ): [string, (value: ((prev: string) => string) | string) => void] {

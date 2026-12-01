@@ -32,6 +32,7 @@ export type TOrderHistory = {
   payment_method: string;
   address: string;
   subtotal: number;
+  // GST already included in the prices (and so in total); never add it on top.
   tax: number;
   discount: number;
   delivery_fee: number;

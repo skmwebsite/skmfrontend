@@ -7,6 +7,13 @@ import Testimonials from "../_components/Testimonials";
 import ReelsSection from "../_components/ReelsSection";
 import { frontendApi } from "@/src/api/api";
 import { THome } from "@/src/api/type";
+import { Metadata } from "next";
+
+export const metadata: Metadata = {
+  alternates: {
+    canonical: "/",
+  },
+};
 
 export const dynamic = "force-dynamic";
 

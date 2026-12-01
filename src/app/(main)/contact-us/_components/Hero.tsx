@@ -7,7 +7,8 @@ import collection from "@public/images/shop-banner.png";
 import Badge from "@/src/components/Badge";
 import { frontendApi } from "@/src/api/api";
 import { toast } from "react-hot-toast";
-import { Turnstile } from "@marsidev/react-turnstile";
+import { Turnstile, TurnstileInstance } from "@marsidev/react-turnstile";
+import { useRef, useState } from "react";
 const FormSchema = z.object({
   name: z.string().nonempty({ message: "Name is required" }),
   message: z.string().nonempty({ message: "Message is required" }),
@@ -28,7 +29,8 @@ const HeroSection = () => {
   } = useForm<TFormSchema>({
     resolver: zodResolver(FormSchema),
   });
-  let captchaToken: string | null = null;
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+  const turnstileRef = useRef<TurnstileInstance>(null);
 
   const onSubmit = async (data: TFormSchema) => {
     if (!captchaToken) {
@@ -46,13 +48,16 @@ const HeroSection = () => {
 
       if (response?.status) {
         toast.success("Your enquiry was submitted successfully!");
-        captchaToken = null;
         reset();
       } else {
         toast.error("Submission failed. Please try again.");
       }
     } catch (error) {
       console.error("Form submission failed", error);
+    } finally {
+      // Turnstile tokens are single use, so fetch a fresh one for the next submit.
+      setCaptchaToken(null);
+      turnstileRef.current?.reset();
     }
   };
   return (
@@ -142,13 +147,14 @@ const HeroSection = () => {
               )}
             </div>
             <Turnstile
+              ref={turnstileRef}
               siteKey={SITE_KEY}
               onError={(error) => {
                 console.error("Turnstile error:", error);
                 alert("Captcha validation failed: " + error);
               }}
-              onSuccess={(token: string) => (captchaToken = token)}
-              onExpire={() => (captchaToken = null)}
+              onSuccess={setCaptchaToken}
+              onExpire={() => setCaptchaToken(null)}
               className="~mt-[0.95rem]/[1rem]"
             />
           </div>

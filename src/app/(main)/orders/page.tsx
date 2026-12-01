@@ -6,9 +6,7 @@ export const metadata: Metadata = {
   title: "My Orders | Shree Kakaji Masale",
   description:
     "Track your orders, view past purchases and reorder your favourite Shree Kakaji Masale products.",
-  alternates: {
-    canonical: "/orders",
-  },
+  robots: { index: false, follow: false },
 };
 
 const page = () => {

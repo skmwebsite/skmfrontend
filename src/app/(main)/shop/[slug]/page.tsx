@@ -5,6 +5,7 @@ import SecondSection from "./_components/SecondSection";
 import { TShopInner } from "@/src/api/type";
 import { Metadata } from "next";
 import { metaTagsApi } from "@/src/api/meta-tags";
+import { notFound } from "next/navigation";
 
 export const dynamic = "force-dynamic";
 
@@ -42,9 +43,11 @@ const page = async ({ params }: { params: Promise<{ slug: string }> }) => {
   const product_details = response?.product_details;
   const popular_products = response?.popular_products;
 
+  if (!product_details) notFound();
+
   return (
     <div className="~pt-[4rem]/[8rem] ">
-      {product_details && <Hero product_details={product_details} />}{" "}
+      <Hero product_details={product_details} />{" "}
       <SecondSection popular_products={popular_products ?? []} />
     </div>
   );

@@ -29,8 +29,7 @@
     "**/*.tsx",
     ".next/types/**/*.ts",
     ".next/dev/types/**/*.ts",
-    "**/*.mts",
-    "src/utils/paymentUtils.js"
+    "**/*.mts"
   ],
   "exclude": ["node_modules"]
 }

@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 
 const IS_MAINTENANCE = process.env.MAINTENANCE_MODE === "true";
 
-export function middleware(request: NextRequest) {
+export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   // Always allow the maintenance page itself through

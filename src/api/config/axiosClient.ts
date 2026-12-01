@@ -1,4 +1,3 @@
-import { getToken, removeToken } from "@/src/utils/authStorage";
 import { BaseUrl } from "@/src/utils/BaseUrl";
 import axios from "axios";
 
@@ -12,19 +11,19 @@ export const axiosClient = axios.create({
   },
 });
 
-axiosClient.interceptors.request.use((config) => {
-  if (typeof window !== "undefined") {
-    config.headers.Authorization = `Bearer ${getToken() ?? ""}`;
-  }
-
-  return config;
+export const authClient = axios.create({
+  baseURL: "/api/session/",
+  headers: {
+    "Content-Type": "application/json",
+    Accept: "application/json",
+  },
 });
 
-axiosClient.interceptors.response.use(
+authClient.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (error.response?.status === 401) {
-      removeToken();
+    if (error.response?.status === 401 && typeof window !== "undefined") {
+      window.dispatchEvent(new Event("skm:session-expired"));
     }
     return Promise.reject(error);
   }

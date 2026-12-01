@@ -75,9 +75,17 @@ const SecondSection = ({ menuitems }: Props) => {
     if (!search) return [];
 
     const sections = new Map<string, TShop>();
+    // category_name is the product's primary category, but the category filter
+    // also matches secondary categories, so keep filtered results under the
+    // category the shopper picked.
+    const filteredCategory = categoryId
+      ? menuitems.find((section) => section.id === categoryId)?.name ||
+        categoryLabel ||
+        undefined
+      : undefined;
 
     for (const product of searchResults) {
-      const name = product.category_name ?? "Products";
+      const name = filteredCategory ?? product.category_name ?? "Products";
       if (!sections.has(name)) {
         const known = menuitems.find((section) => section.name === name);
         sections.set(name, {
@@ -93,7 +101,7 @@ const SecondSection = ({ menuitems }: Props) => {
     }
 
     return [...sections.values()];
-  }, [isSearching, search, searchResults, menuitems]);
+  }, [isSearching, search, searchResults, menuitems, categoryId, categoryLabel]);
 
   const isSearchLoading = isSearching && isSearchFetching && !search;
 
@@ -204,7 +212,9 @@ const SecondSection = ({ menuitems }: Props) => {
     }
   }, [isSearching]);
 
-  const SearchHeader = () => {
+  // Render helpers, called as functions: as inline components they would remount
+  // (and replay their entry animation) on every scroll-spy re-render.
+  const renderSearchHeader = () => {
     if (searchTerms.length === 0) return null;
 
     return (
@@ -262,7 +272,7 @@ const SecondSection = ({ menuitems }: Props) => {
   }
 
   // Skeleton grid shown while an API-backed search is in flight.
-  const SearchSkeleton = () => (
+  const renderSearchSkeleton = () => (
     <div className="grid grid-cols-2 ~gap-[1rem]/[3rem] lg:grid-cols-2 xl:grid-cols-3">
       {Array.from({ length: 6 }).map((_, index) => (
         <div
@@ -273,7 +283,7 @@ const SecondSection = ({ menuitems }: Props) => {
     </div>
   );
 
-  const LoadMore = () =>
+  const renderLoadMore = () =>
     hasNextPage ? (
       <div className="flex justify-center ~pt-[1.5rem]/[2rem] ~pb-[1rem]/[2rem]">
         <button
@@ -290,7 +300,7 @@ const SecondSection = ({ menuitems }: Props) => {
       </div>
     ) : null;
 
-  const SearchError = () => (
+  const renderSearchError = () => (
     <div className="flex min-h-[60vh] w-full flex-col items-center justify-center gap-[0.25rem]">
       <p className="~text-[1rem]/[1.5rem] font-neueHaasMedium text-redcolor/70">
         We couldn&rsquo;t load these results.
@@ -347,11 +357,11 @@ const SecondSection = ({ menuitems }: Props) => {
         <div>
           <div className="~px-[0.75rem]/[1.5rem] 2xl:~px-[-10.75rem]/[15rem]">
             {" "}
-            <SearchHeader />
+            {renderSearchHeader()}
           </div>
           <div className="relative pt-[1rem] ~px-[0.75rem]/[1.5rem] 2xl:~px-[-10.75rem]/[15rem] flex gap-[1rem] flex-col">
-            {isSearchLoading && <SearchSkeleton />}
-            {!isSearchLoading && isSearchError && <SearchError />}
+            {isSearchLoading && renderSearchSkeleton()}
+            {!isSearchLoading && isSearchError && renderSearchError()}
             {!isSearchLoading && !isSearchError && filteredMenuItems?.map((section) => {
               const slug = section.slug;
               return (
@@ -395,7 +405,7 @@ const SecondSection = ({ menuitems }: Props) => {
                 </p>
               </div>
             )}
-            {!isSearchLoading && !isSearchError && isSearching && <LoadMore />}
+            {!isSearchLoading && !isSearchError && isSearching && renderLoadMore()}
           </div>
         </div>
       </div>
@@ -482,12 +492,12 @@ const SecondSection = ({ menuitems }: Props) => {
 
       <div className="w-full">
         <div className="~pt-[4.5rem]/[6.75rem]" />
-        <SearchHeader />
+        {renderSearchHeader()}
         <div className="w-full">
           {isSearchLoading ? (
-            <SearchSkeleton />
+            renderSearchSkeleton()
           ) : isSearchError ? (
-            <SearchError />
+            renderSearchError()
           ) : filteredMenuItems.length === 0 ? (
             <div className="flex min-h-[60vh] w-full flex-col items-center justify-center gap-[0.25rem]">
               <svg
@@ -625,7 +635,7 @@ const SecondSection = ({ menuitems }: Props) => {
                   </motion.div>
                 );
               })}
-              {isSearching && <LoadMore />}
+              {isSearching && renderLoadMore()}
             </div>
           )}
         </div>

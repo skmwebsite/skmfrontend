@@ -1,6 +1,6 @@
 import React, { createContext, useState } from "react";
 import { deepClone, formatCurrency, hash } from "../lib/helpers";
-import cartStorage from "../lib/storage";
+import useCartStorage from "../lib/storage";
 
 const defaultCartId = "shree-kakaji-masale-cart";
 const defaultCurrency = "INR";
@@ -584,7 +584,7 @@ export const CartProvider: React.FC<{
   onEmptyCart,
   onMetadataUpdate,
   onFreeItemAdded,
-  storage = cartStorage,
+  storage = useCartStorage,
 }) => {
   const [isCartOpen, setIsCartOpen] = useState(false);
 

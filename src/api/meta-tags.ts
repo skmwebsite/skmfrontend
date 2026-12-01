@@ -1,4 +1,3 @@
-import { get } from "http";
 import axiosClient from "./config/axiosClient";
 import { TMeta } from "./type";
 
@@ -50,7 +49,9 @@ export const metaTagsApi = {
   },
   getShopInnerPageTags: async (slug: string): Promise<TMeta | null> => {
     try {
-      const response = await axiosClient.get(`/product-meta/${slug}`);
+      const response = await axiosClient.get(
+        `/product-meta/${encodeURIComponent(slug)}`,
+      );
       return response.data.data;
     } catch (error) {
       console.log(error);

@@ -19,7 +19,7 @@ const PER_PAGE = 10;
 
 const OrdersList = () => {
   const [activeFilter, setActiveFilter] = useState<TFilter>("all");
-  const { isLoggedIn } = useAuth();
+  const { isLoggedIn, isAuthReady, logout } = useAuth();
 
   const {
     data,
@@ -87,7 +87,9 @@ const OrdersList = () => {
   // Logged out, or the session expired mid-session. There is no standalone
   // login form — customers sign in through the cart/checkout flow — so point
   // them to the shop instead of a dead sign-in button.
-  if (!isLoggedIn || isUnauthorized) {
+  // Until the stored session is read, fall through to the loading skeleton
+  // instead of flashing the logged-out state.
+  if (isAuthReady && (!isLoggedIn || isUnauthorized)) {
     return (
       <div className={wrapperClass}>
         <div className="flex min-h-[40vh] flex-col items-center justify-center text-center">
@@ -168,6 +170,17 @@ const OrdersList = () => {
 
   return (
     <div className={wrapperClass}>
+      <div className="flex justify-end ~pb-[0.75rem]/[1rem]">
+        <button
+          type="button"
+          onClick={logout}
+          className="~text-[0.6875rem]/[0.875rem] group overflow-hidden relative flex justify-center items-center rounded-full leading-[120%] tracking-[-0.03em] border border-main font-medium text-main ~px-[1rem]/[1.5rem] ~py-[0.375rem]/[0.5rem] transition-all duration-700 ease-in-out hover:border-transparent hover:text-white"
+        >
+          <span className="absolute inset-0 bg-gradient-to-r from-[#EC5715] to-[#FF7E00] opacity-0 group-hover:opacity-100 transition-opacity duration-700 ease-in-out" />
+          <span className="relative z-10">Log out</span>
+        </button>
+      </div>
+
       {/* Summary */}
       <div className="grid grid-cols-2 lg:grid-cols-4 ~gap-[0.5rem]/[1rem]">
         {stats.map((stat) => (

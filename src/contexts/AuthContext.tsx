@@ -33,9 +33,9 @@ type AuthContextType = {
   openModal: () => void;
   closeModal: () => void;
   user: TUserData | null;
-  token: string | null;
   tempData: TempUserData | null;
   isLoggedIn: boolean;
+  isAuthReady: boolean;
   requiresAddress: boolean;
   login: (data: {
     phone_number: string;
@@ -57,7 +57,6 @@ type AuthContextType = {
     data: AddressData
   ) => Promise<{ success: boolean; message: string; data?: any }>;
   logout: () => void;
-  getToken: () => string | null;
 };
 
 export const AuthContext = createContext<AuthContextType | undefined>(

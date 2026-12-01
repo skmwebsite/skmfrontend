@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import { useParams } from "next/navigation";
 import { frontendApi } from "@/src/api/api";
-import Lottie from "lottie-react";
+import { Lottie } from "lottie-react";
 import successAnimation from "@public/lottie/success.json";
 import failedAnimation from "@public/lottie/failed.json";
 import Link from "next/link";
@@ -194,11 +194,11 @@ Email: ${SHOP_ADDRESS.email}`;
       <div className="space-y-4">
         {orderDetails.order_status !== null ? (
           <div className="~size-[10rem]/[16rem] mx-auto">
-            <Lottie animationData={successAnimation} loop={false} />
+            <Lottie src={successAnimation} autoplay loop={false} />
           </div>
         ) : (
           <div className="~size-[10rem]/[16rem] mx-auto">
-            <Lottie animationData={failedAnimation} loop={false} />
+            <Lottie src={failedAnimation} autoplay loop={false} />
           </div>
         )}{" "}
         <div className="flex flex-col items-center text-center">
