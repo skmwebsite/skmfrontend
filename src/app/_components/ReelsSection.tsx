@@ -1,9 +1,7 @@
 import { getReels } from "@/src/utils/instagram";
+import { instagramUrl } from "@/src/utils/socialLinks";
 import React from "react";
 import ReelsCarousel from "./ReelsCarousel";
-
-const INSTAGRAM_URL =
-  "https://www.instagram.com/shreekakajimasale?igsh=MW00Y3lmNW83Y2dpbw%3D%3D&utm_source=qr";
 
 // Reel shortcodes from instagram.com/shreekakajimasale
 const REEL_SHORTCODES = [
@@ -20,7 +18,7 @@ const ReelsSection = async () => {
 
   return (
     <div className="~pt-[1.5625rem]/[5rem]">
-      <ReelsCarousel reels={reels} instagramUrl={INSTAGRAM_URL} />
+      <ReelsCarousel reels={reels} instagramUrl={instagramUrl} />
     </div>
   );
 };

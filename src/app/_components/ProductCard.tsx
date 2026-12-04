@@ -200,7 +200,7 @@ const ProductCard = ({ item, section }: Props) => {
               src={item.thumbnail_image}
               className="object-cover group-hover:scale-105 duration-700 transition-all ease-in-out"
               fill
-              sizes="100vw"
+              sizes="(min-width: 1280px) 25vw, (min-width: 1024px) 33vw, 50vw"
               alt={item.name}
             />
             {isBestSeller && (

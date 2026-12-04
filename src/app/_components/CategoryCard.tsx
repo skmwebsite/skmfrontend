@@ -22,6 +22,7 @@ const CategoryCard = ({ category }: Props) => {
         </div>
         <div className="relative flex justify-center ~h-[16rem]/[18.8856258392rem] w-full">
           <Image
+            sizes="(min-width: 768px) 33vw, 100vw"
             src={category.image}
             className="object-contain group-hover:scale-105 duration-700 transition-all ease-in-out"
             fill

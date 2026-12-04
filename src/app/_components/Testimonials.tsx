@@ -266,6 +266,7 @@ const Testimonials = () => {
 
                   <div className="absolute shrink-0 inset-[24px] rounded-full overflow-hidden">
                     <Image
+                      sizes="(min-width: 768px) 400px, 280px"
                       src={currentTestimonial.image}
                       fill
                       className="object-cover shrink-0"
@@ -310,7 +311,13 @@ const Testimonials = () => {
           <p className="~text-[1rem]/[3rem] leading-[120%] max-w-[30ch] z-20  text-black font-medium tracking-[-0.04em]">
             Masala cherished across generations Bring home the authentic taste
           </p>
-          <Image src={banner2} alt="image" fill className="object-cover " />
+          <Image
+            sizes="100vw"
+            src={banner2}
+            alt="image"
+            fill
+            className="object-cover "
+          />
           <div className="~size-[3.2748651505rem]/[4.375rem] ~rounded-tl-[0.75rem]/[1rem] flex justify-center items-center absolute bottom-0 right-0 bg-white z-50 ">
             <BorderRadius className="~size-[0.8125rem]/[1.125rem] absolute bottom-[-1px] rotate-180 ~left-[-0.8125rem]/[-1.125rem] text-white " />
             <BorderRadius className="~size-[0.8125rem]/[1.125rem] absolute right-[-1px] rotate-180 ~top-[-0.8rem]/[-1.11rem] text-white " />

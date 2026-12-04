@@ -26,6 +26,7 @@ const DiscoverSection = () => {
           every bite
         </p>
         <Image
+          sizes="100vw"
           src={discover}
           alt="image"
           fill

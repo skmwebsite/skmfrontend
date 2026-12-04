@@ -4,20 +4,22 @@ import SecondSection from "./_components/SecondSection";
 import { metaTagsApi } from "@/src/api/meta-tags";
 import { Metadata } from "next";
 
+export const revalidate = 60;
+
 export async function generateMetadata(): Promise<Metadata> {
   const metaTagDTO = await metaTagsApi.getAboutUsTags();
 
   const seo = metaTagDTO;
 
-  if (!seo) return {};
-
   return {
-    title: seo.meta_title,
-    description: seo.meta_description,
+    title: seo?.meta_title || "About Us | Shree Kakaji Masale",
+    description:
+      seo?.meta_description ||
+      "Learn the story of Shree Kakaji Masale, a Nashik-based brand crafting authentic, naturally ground Indian spices and masalas.",
     alternates: {
       canonical: `/about`,
     },
-    keywords: seo.meta_keywords,
+    keywords: seo?.meta_keywords,
   };
 }
 const page = () => {

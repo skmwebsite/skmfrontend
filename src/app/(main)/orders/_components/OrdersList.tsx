@@ -94,6 +94,7 @@ const OrdersList = () => {
       <div className={wrapperClass}>
         <div className="flex min-h-[40vh] flex-col items-center justify-center text-center">
           <Image
+            sizes="160px"
             src={emptyBag}
             alt=""
             className="~size-[7rem]/[10rem] object-contain"

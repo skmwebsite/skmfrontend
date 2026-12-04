@@ -57,6 +57,7 @@ const PopularSection = ({ popularProduct }: Props) => {
             <div className="relative md:~mr-[3rem]/[5rem] shrink-0 ~w-[12.7312011719rem]/[28.25rem] ~h-[6.8393173218rem]/[15.6875rem]">
               {" "}
               <Image
+                sizes="(min-width: 768px) 452px, 204px"
                 fill
                 className="object-contain"
                 src={productsImage}

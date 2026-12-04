@@ -4,6 +4,8 @@ import Footer from "../_layout/Footer";
 import { frontendApi } from "@/src/api/api";
 import AnnouncementBanner from "../_components/AnnouncementBanner";
 
+export const revalidate = 60;
+
 export default async function RootLayout({
   children,
 }: Readonly<{

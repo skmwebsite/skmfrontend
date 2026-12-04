@@ -100,58 +100,17 @@ const CartButton = ({
   grinding?: string | null;
   finalPrice?: number | null;
 }) => {
-  const { items, updateCart } = useMenuCart();
+  const { findCartItem, updateCart } = useMenuCart();
   const [showControls] = useState(true);
   // const timeoutRef = useRef<NodeJS.Timeout | null>(null);
 
-  const generateMatchingKey = () => {
-    const variantKey = selectedVariant?.id
-      ? `-variant-${selectedVariant.id}`
-      : "";
-
-    // For type 2 products without customization, include default variant ingredients
-    let ingredientsToUse = customIngredients;
-    if (
-      item.product_type === 2 &&
-      (!customIngredients || customIngredients.length === 0) &&
-      selectedVariant?.ingredients
-    ) {
-      ingredientsToUse = selectedVariant.ingredients.map((ingredient: any) => ({
-        id: ingredient.id,
-        qty: parseFloat(ingredient.quantity) || 0,
-      }));
-    }
-
-    const ingredientsKey = ingredientsToUse?.length
-      ? `-ing-${ingredientsToUse
-          .sort((a, b) => a.id - b.id)
-          .map((i) => `${i.id}-${i.qty}`)
-          .join("_")}`
-      : "";
-
-    return `${item.id}${variantKey}${ingredientsKey}`;
-  };
-
-  const matchingKey = generateMatchingKey();
-
-  const cartItem = items.find((cartSingleItem) => {
-    const cartItemMatchingKey = (() => {
-      const variantKey = cartSingleItem.variantId
-        ? `-variant-${cartSingleItem.variantId}`
-        : "";
-
-      const ingredientsKey = cartSingleItem.customIngredients?.length
-        ? `-ing-${cartSingleItem.customIngredients
-            .sort((a: any, b: any) => a.id - b.id)
-            .map((i: any) => `${i.id}-${i.qty}`)
-            .join("_")}`
-        : "";
-
-      return `${cartSingleItem.id}${variantKey}${ingredientsKey}`;
-    })();
-
-    return cartItemMatchingKey === matchingKey;
-  });
+  const cartItem = findCartItem(
+    item,
+    selectedVariant,
+    customIngredients,
+    selectedSpiceLevel,
+    grinding,
+  );
 
   const itemQuantity = cartItem?.quantity ?? 0;
   const directionRef = useRef<"increase" | "decrease">("increase");

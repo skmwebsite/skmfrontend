@@ -3,7 +3,7 @@ import Image from "next/image";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import collection from "@public/images/shop-banner.png";
+import collection from "@public/images/shop-banner.webp";
 import Badge from "@/src/components/Badge";
 import { frontendApi } from "@/src/api/api";
 import { toast } from "react-hot-toast";
@@ -64,6 +64,7 @@ const HeroSection = () => {
     <div>
       <div className=" w-full  overflow-hidden rounded-[1rem] justify-center flex items-center bg-[#F8F5EE] ~h-[27.9375rem]/[29.0625rem] relative">
         <Image
+          sizes="(min-width: 768px) 50vw, 100vw"
           alt=""
           src={collection}
           className=" absolute rotate-[-270deg] md:rotate-0 scale-x-[-1] right-0 max-md:~bottom-[-3rem]/[-20rem] h-auto w-full   md:h-[29.9045696259rem] md:w-auto"

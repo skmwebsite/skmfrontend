@@ -3,7 +3,8 @@ import { useAuth } from "@/src/hooks/useAuth";
 import { Combobox, ComboboxInput, Transition } from "@headlessui/react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation } from "@tanstack/react-query";
-import { Fragment, useState } from "react";
+import { Fragment, useRef, useState } from "react";
+import { Turnstile, TurnstileInstance } from "@marsidev/react-turnstile";
 import { useForm } from "react-hook-form";
 import toast from "react-hot-toast";
 import z from "zod";
@@ -12,10 +13,13 @@ interface LoginFormProps {
   onLoginSuccess: () => void;
 }
 const phoneNumberRegex = /^[0-9]+$/;
+const SITE_KEY = process.env.NEXT_PUBLIC_CLOUDFLARE_SITE_KEY || "";
 
 const LoginForm = ({ onLoginSuccess }: LoginFormProps) => {
   const [selectedCode, setSelectedCode] = useState("+91");
   const { login } = useAuth();
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+  const turnstileRef = useRef<TurnstileInstance>(null);
 
   const loginMutation = useMutation({
     mutationFn: login,
@@ -29,6 +33,11 @@ const LoginForm = ({ onLoginSuccess }: LoginFormProps) => {
     },
     onError: () => {
       toast.error("Something went wrong");
+    },
+    onSettled: () => {
+      // Turnstile tokens are single use, so fetch a fresh one for the next send.
+      setCaptchaToken(null);
+      turnstileRef.current?.reset();
     },
   });
   const schema = z.object({
@@ -57,9 +66,15 @@ const LoginForm = ({ onLoginSuccess }: LoginFormProps) => {
       return;
     }
 
+    if (!captchaToken) {
+      toast.error("Please complete the captcha", { id: "login-auth" });
+      return;
+    }
+
     loginMutation.mutate({
       phone_code: value.phone_code,
       phone_number: value.phone_number,
+      cf_turnstile_response: captchaToken,
     });
   };
   return (
@@ -97,6 +112,15 @@ const LoginForm = ({ onLoginSuccess }: LoginFormProps) => {
           </p>
         )}
       </div>
+
+      <Turnstile
+        ref={turnstileRef}
+        siteKey={SITE_KEY}
+        onSuccess={setCaptchaToken}
+        onExpire={() => setCaptchaToken(null)}
+        onError={() => setCaptchaToken(null)}
+        className="mx-auto ~pb-[1rem]/[2rem]"
+      />
 
       <div className="~pb-[5rem]/[7rem] flex justify-center">
         <button

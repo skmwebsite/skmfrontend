@@ -1,5 +1,17 @@
+import { Metadata } from "next";
 import Link from "next/link";
 import React from "react";
+
+export const revalidate = 60;
+
+export const metadata: Metadata = {
+  title: "Shipping & Cancellation Policy | Shree Kakaji Masale",
+  description:
+    "Delivery coverage, dispatch timelines and order cancellation rules for purchases from Shree Kakaji Masale.",
+  alternates: {
+    canonical: "/shipping-and-cancellation-policy",
+  },
+};
 
 const ShippingPolicyPage = () => {
   return (
@@ -168,10 +180,10 @@ const ShippingPolicyPage = () => {
             requests may be addressed to{" "}
             <Link
               target="_blank"
-              href="mailto:shreekakajimasale@gmail.com"
+              href="mailto:shreekakajimasalensk@gmail.com"
               className="text-main font-medium hover:underline"
             >
-              shreekakajimasale@gmail.com
+              shreekakajimasalensk@gmail.com
             </Link>{" "}
             (and the Customer Support number displayed on the Website).
           </p>

@@ -1,4 +1,5 @@
 import Logo from "@/src/components/svg/Logo";
+import { facebookUrl, instagramUrl } from "@/src/utils/socialLinks";
 
 export const metadata = {
   title: "Under Maintenance | Shree Kakaji Masale",
@@ -37,17 +38,17 @@ export default function MaintenancePage() {
             Need help in the meantime?
           </p>
           <a
-            href="mailto:shreekakajimale@gmail.com"
+            href="mailto:shreekakajimasalensk@gmail.com"
             className="~text-[0.875rem]/[1rem] font-medium text-main hover:underline underline-offset-4 transition-colors"
           >
-            shreekakajimale@gmail.com
+            shreekakajimasalensk@gmail.com
           </a>
         </div>
 
         {/* Social links */}
         <div className="flex items-center gap-5 mt-8">
           <a
-            href="https://www.instagram.com/shreekakajimale"
+            href={instagramUrl}
             target="_blank"
             rel="noopener noreferrer"
             aria-label="Instagram"
@@ -57,7 +58,7 @@ export default function MaintenancePage() {
           </a>
           <span className="text-gray-300">·</span>
           <a
-            href="https://www.facebook.com/shreekakajimale"
+            href={facebookUrl}
             target="_blank"
             rel="noopener noreferrer"
             aria-label="Facebook"

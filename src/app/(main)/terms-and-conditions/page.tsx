@@ -1,5 +1,17 @@
+import { Metadata } from "next";
 import Link from "next/link";
 import React from "react";
+
+export const revalidate = 60;
+
+export const metadata: Metadata = {
+  title: "Terms & Conditions | Shree Kakaji Masale",
+  description:
+    "Terms and conditions for using the Shree Kakaji Masale website and purchasing our products.",
+  alternates: {
+    canonical: "/terms-and-conditions",
+  },
+};
 
 const page = () => {
   return (

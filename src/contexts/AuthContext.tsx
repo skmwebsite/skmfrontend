@@ -40,6 +40,7 @@ type AuthContextType = {
   login: (data: {
     phone_number: string;
     phone_code: string;
+    cf_turnstile_response: string;
   }) => Promise<{ success: boolean; message: string }>;
   verifyOTP: (
     otp: string

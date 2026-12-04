@@ -3,9 +3,9 @@
 import { useState, useEffect } from "react";
 import Image from "next/image";
 import { motion, AnimatePresence } from "motion/react";
-import hero1 from "@public/assets/Banner1.png";
-import hero2 from "@public/assets/Banner2.png";
-import hero3 from "@public/assets/Banner3.png";
+import hero1 from "@public/assets/Banner1.webp";
+import hero2 from "@public/assets/Banner2.webp";
+import hero3 from "@public/assets/Banner3.webp";
 import Arrow from "@/src/components/svg/Arrow";
 import Link from "next/link";
 
@@ -71,11 +71,12 @@ const HeroSection = () => {
             className="absolute  inset-0"
           >
             <Image
+              sizes="100vw"
               src={currentBanner.image}
               fill
               alt="banner-image"
               className="object-cover"
-              priority
+              priority={currentIndex === 0}
             />
             <div className="absolute inset-0 bg-gradient-to-t from-[#F8F5EE] to-transparent z-20 md:hidden"></div>
           </motion.div>

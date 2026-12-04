@@ -2,7 +2,7 @@ import Image from "next/image";
 import React from "react";
 import promise from "@public/images/promise.jpg";
 import tradition from "@public/images/tradition.jpg";
-import legacy from "@public/images/legacy.png";
+import legacy from "@public/images/legacy.webp";
 import BorderRadius from "@/src/components/svg/BorderRadius";
 import Since from "@/src/components/svg/Since";
 import Expertise from "@/src/components/svg/Expertise";
@@ -21,7 +21,13 @@ const SecondSection = () => {
       {/* ── SECTION 1: Origin Story ── */}
       <div className="flex md:flex-row flex-col ~gap-[1rem]/[3.125rem]">
         <div className="md:w-[45%] w-full rounded-[1rem] overflow-hidden ~h-[18rem]/[35.2961425781rem] relative">
-          <Image alt="" fill className="object-cover" src={tradition} />
+          <Image
+            sizes="(min-width: 768px) 45vw, 100vw"
+            alt=""
+            fill
+            className="object-cover"
+            src={tradition}
+          />
         </div>
         <div className="md:w-[55%] flex justify-center items-center">
           <div>
@@ -149,6 +155,7 @@ const SecondSection = () => {
           </p>
           <div className="w-full relative ~mt-[1.5rem]/[3rem] flex justify-center items-center overflow-hidden ~h-[25rem]/[32.1993751526rem]">
             <Image
+              sizes="100vw"
               src={legacy}
               alt="image"
               fill
@@ -420,6 +427,7 @@ const SecondSection = () => {
             </button>
           </div>
           <Image
+            sizes="100vw"
             src={promise}
             alt="image"
             fill
@@ -447,6 +455,7 @@ const SecondSection = () => {
       <div className="~pt-[1.25rem]/[5rem] grid md:grid-cols-2 lg:grid-cols-3 ~gap-[0.4375rem]/[1.5rem]">
         <div className="~rounded-[1rem]/[1.79125rem] ~h-[9.375rem]/[19.625rem] relative overflow-hidden  bg-[#FFF5E7]">
           <Image
+            sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
             src={about2}
             alt=""
             fill
@@ -454,7 +463,13 @@ const SecondSection = () => {
           />
         </div>
         <div className="~rounded-[1rem]/[1.79125rem] relative overflow-hidden ~h-[9.375rem]/[19.625rem]">
-          <Image src={about1} alt="" fill className="object-cover" />
+          <Image
+            sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
+            src={about1}
+            alt=""
+            fill
+            className="object-cover"
+          />
         </div>
         <div className="~rounded-[1rem]/[1.79125rem] hidden  col-span-2 lg:col-span-1 ~min-h-[9.375rem]/[19.625rem] ~pb-[1.5rem]/[4.125rem] md:flex items-end ~px-[1.375rem]/[1.75rem] relative overflow-hidden bg-gradient-to-r from-[#A11300] to-[#C02611]">
           <div className="relative z-30">
@@ -466,6 +481,7 @@ const SecondSection = () => {
             </p>
           </div>
           <Image
+            sizes="(min-width: 768px) 398px, 320px"
             src={banner}
             alt=""
             className="~h-[9.375rem]/[13.781908989rem] absolute  bottom-[0.75rem] md:right-0 lg:right-[-12rem] ~w-[20rem]/[24.8360519409rem]"
@@ -476,6 +492,7 @@ const SecondSection = () => {
             <div>
               <div className="flex items-center gap-[0.5rem]">
                 <Image
+                  sizes="94px"
                   alt="Shree Kakaji Masale"
                   src={Logo}
                   className="~w-[2.775427103rem]/[5.8555626869rem] shrink-0"
@@ -494,11 +511,23 @@ const SecondSection = () => {
             </div>
           </div>
           <div className="~w-[15.05908203rem]/[26.3815917969rem] max-md:mt-[-3.5rem] md:~mr-[-5rem]/[-2rem] shrink-0 relative h-full">
-            <Image src={about4} alt="" fill className="object-contain" />
+            <Image
+              sizes="(min-width: 768px) 422px, 241px"
+              src={about4}
+              alt=""
+              fill
+              className="object-contain"
+            />
           </div>
         </div>
         <div className="~rounded-[1rem]/[1.79125rem] relative col-span-2 lg:col-span-1 overflow-hidden max-lg:~h-[15.625rem]/[19.625rem]">
-          <Image src={about3} alt="" fill className="object-cover" />
+          <Image
+            sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
+            src={about3}
+            alt=""
+            fill
+            className="object-cover"
+          />
         </div>
       </div>
     </div>

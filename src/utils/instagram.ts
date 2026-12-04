@@ -29,7 +29,7 @@ export const getReel = async (shortcode: string): Promise<TReel> => {
   try {
     const response = await fetch(
       `https://www.instagram.com/api/v1/oembed/?url=${encodeURIComponent(url)}`,
-      { next: { revalidate: 3600 } },
+      { next: { revalidate: 3600 }, signal: AbortSignal.timeout(3000) },
     );
     if (!response.ok) return fallback;
 

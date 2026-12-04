@@ -1,12 +1,13 @@
 import Image from "next/image";
 
-import collection from "@public/assets/collection-banner.png";
+import collection from "@public/assets/collection-banner.webp";
 import Badge from "@/src/components/Badge";
 const HeroSection = () => {
   return (
     <div>
       <div className=" w-full  overflow-hidden rounded-[1rem] justify-center flex items-center bg-[#F8F5EE] ~h-[27.9375rem]/[29.0625rem] relative">
         <Image
+          sizes="(min-width: 768px) 50vw, 100vw"
           alt=""
           src={collection}
           className=" ~h-[10.9375rem]/[29.0625rem]  bottom-0  absolute right-0 w-auto"
@@ -16,8 +17,7 @@ const HeroSection = () => {
           <div className="~pt-[1.75rem]/[1rem]">
             <h1 className=" font-medium leading-[110%] text-center tracking-[-0.05em] bg-gradient-to-b bg-clip-text text-transparent  from-[#000000] to-[#66666697]  ~text-[1.5rem]/[4rem]">
               Discover Our Unique
-            </h1>
-            <h1 className=" font-medium leading-[110%] text-center tracking-[-0.05em] bg-gradient-to-b bg-clip-text text-transparent  from-[#000000] to-[#66666697]  ~text-[1.5rem]/[4rem]">
+              <br />
               Spice Blends Here
             </h1>
           </div>

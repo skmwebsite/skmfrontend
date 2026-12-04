@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { frontendApi } from "@/src/api/api";
 import { Lottie } from "lottie-react";
@@ -24,9 +24,33 @@ const SHOP_ADDRESS = {
   email: "shreekakajimasalensk@gmail.com",
 };
 
+const PAYMENT_STATUS_FAILED = 2;
+const PAYMENT_STATUS_PAID = 3;
+const PAYMENT_STATUS_AUTHORIZED = 4;
+const POLL_INTERVAL_MS = 3000;
+const POLL_TIMEOUT_MS = 60000;
+
+type OrderPhase = "confirmed" | "failed" | "confirming" | "unconfirmed";
+
+const getOrderPhase = (
+  order: { order_status: unknown; payment_status: unknown },
+  pollExpired: boolean,
+): OrderPhase => {
+  if (
+    order.order_status != null ||
+    order.payment_status === PAYMENT_STATUS_PAID ||
+    order.payment_status === PAYMENT_STATUS_AUTHORIZED
+  ) {
+    return "confirmed";
+  }
+  if (order.payment_status === PAYMENT_STATUS_FAILED) return "failed";
+  return pollExpired ? "unconfirmed" : "confirming";
+};
+
 const OrderDetailsPage = () => {
   const { id } = useParams();
   const { emptyCart } = useCart();
+  const [pollExpired, setPollExpired] = useState(false);
   const handleCopyAddress = () => {
     const text = `${SHOP_ADDRESS.name}
 ${SHOP_ADDRESS.fullAddress}
@@ -62,19 +86,43 @@ Email: ${SHOP_ADDRESS.email}`;
         status: response.data?.status,
         order_status: response.data?.order_status,
         order_type: response.data?.order_type,
+        payment_status: response.data?.order_payment?.status,
       };
     },
     enabled: !!id,
     retry: 2,
     staleTime: 5 * 60 * 1000,
     gcTime: 10 * 60 * 1000,
+    refetchInterval: (query) => {
+      const data = query.state.data;
+      if (!data || getOrderPhase(data, pollExpired) !== "confirming") {
+        return false;
+      }
+      return POLL_INTERVAL_MS;
+    },
   });
 
+  const phase: OrderPhase | null = orderDetails
+    ? getOrderPhase(orderDetails, pollExpired)
+    : null;
+  const isConfirmed = phase === "confirmed";
+
   useEffect(() => {
-    if (orderDetails && orderDetails.order_status !== null) {
+    const timeout = setTimeout(() => setPollExpired(true), POLL_TIMEOUT_MS);
+    return () => clearTimeout(timeout);
+  }, []);
+
+  useEffect(() => {
+    if (isConfirmed) {
       emptyCart();
     }
-  }, [orderDetails, emptyCart]);
+  }, [isConfirmed, emptyCart]);
+
+  useEffect(() => {
+    if (error && !orderDetails) {
+      toast.error("Could not load order details");
+    }
+  }, [error, orderDetails]);
 
   if (isLoading) {
     return (
@@ -108,11 +156,7 @@ Email: ${SHOP_ADDRESS.email}`;
       </div>
     );
   }
-  if (error || !orderDetails) {
-    if (error && !isLoading) {
-      toast.error("Could not load order details");
-    }
-
+  if (!orderDetails) {
     return (
       <div className="min-h-screen ~pt-[1rem]/[1.5rem] flex flex-col items-center justify-center ~px-[0.75rem]/[1.5rem] 2xl:~px-[-10.75rem]/[15rem]">
         <div className="space-y-4 w-full max-w-md">
@@ -189,10 +233,70 @@ Email: ${SHOP_ADDRESS.email}`;
     );
   }
 
+  if (phase === "confirming") {
+    return (
+      <div className="min-h-screen ~pt-[1rem]/[1.5rem] flex flex-col items-center justify-center ~px-[0.75rem]/[1.5rem] 2xl:~px-[-10.75rem]/[15rem]">
+        <div className="space-y-4 w-full max-w-md">
+          <div className="~size-[10rem]/[16rem] mx-auto">
+            <div className="relative w-full h-full flex items-center justify-center">
+              <div className="absolute inset-0 border-4 border-[#F8F5EE] rounded-full"></div>
+              <div className="absolute inset-0 border-4 border-main rounded-full border-t-transparent animate-spin"></div>
+            </div>
+          </div>
+          <div className="flex flex-col items-center text-center">
+            <h2 className="~text-[1.5rem]/[2rem] font-bold text-[#000000]">
+              Confirming your payment…
+            </h2>
+            <p className="~text-[0.875rem]/[1rem] pt-1 ~pb-[1rem]/[1.5rem] text-[#1A1A1ABF] max-w-md">
+              Please wait a moment and do not close this page. We are waiting
+              for confirmation from your bank.
+            </p>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (phase === "unconfirmed") {
+    return (
+      <div className="min-h-screen ~pt-[1rem]/[1.5rem] flex flex-col items-center justify-center ~px-[0.75rem]/[1.5rem] 2xl:~px-[-10.75rem]/[15rem]">
+        <div className="space-y-4 w-full max-w-md">
+          <div className="flex flex-col items-center text-center">
+            <h2 className="~text-[1.5rem]/[2rem] font-bold text-[#000000]">
+              We are still confirming your payment
+            </h2>
+            <p className="~text-[0.875rem]/[1rem] pt-1 ~pb-[1rem]/[1.5rem] text-[#1A1A1ABF] max-w-md">
+              This is taking longer than usual. If your payment went through,
+              your order will appear in My Orders shortly. If money was
+              deducted and no order shows up, please contact support.
+            </p>
+          </div>
+          <div className="grid sm:grid-cols-2 ~gap-[0.75rem]/[1rem]">
+            <Link
+              prefetch={false}
+              href="/orders"
+              className="relative ~text-[0.75rem]/[1rem] group overflow-hidden w-full flex justify-center items-center gap-[0.5rem] rounded-full leading-[120%] tracking-[-0.03em] bg-main font-medium text-white py-[0.78125rem]"
+            >
+              <span className="absolute inset-0 bg-gradient-to-r from-[#EC5715] to-[#FF7E00] opacity-0 group-hover:opacity-100 transition-opacity duration-700 ease-in-out" />
+              <span className="relative z-10">My Orders</span>
+            </Link>
+            <Link
+              prefetch={false}
+              href="/"
+              className="~text-[0.75rem]/[1rem] h-fit w-full flex justify-center items-center rounded-full leading-[120%] tracking-[-0.03em] bg-[#F8F5EE] font-medium text-black py-[0.78125rem]"
+            >
+              Back to Home
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen ~pt-[1rem]/[1.5rem] flex flex-col items-center justify-center ~px-[0.75rem]/[1.5rem] 2xl:~px-[-10.75rem]/[15rem]">
       <div className="space-y-4">
-        {orderDetails.order_status !== null ? (
+        {isConfirmed ? (
           <div className="~size-[10rem]/[16rem] mx-auto">
             <Lottie src={successAnimation} autoplay loop={false} />
           </div>
@@ -203,18 +307,18 @@ Email: ${SHOP_ADDRESS.email}`;
         )}{" "}
         <div className="flex flex-col items-center text-center">
           <h2 className="~text-[1.5rem]/[2rem] font-bold text-[#000000]">
-            {orderDetails.order_status !== null
+            {isConfirmed
               ? "Thank you for your order!"
               : "Order Failed"}
           </h2>
 
           <p className="~text-[0.875rem]/[1rem] pt-1 ~pb-[1rem]/[1.5rem] text-[#1A1A1ABF] max-w-md">
-            {orderDetails.order_status !== null
+            {isConfirmed
               ? "Your order has been successfully placed. We'll send shipping updates and details to your email as soon as your order ships."
               : "There was an issue with your order. Please try again or contact support."}
           </p>
         </div>
-        {orderDetails.order_status !== null && (
+        {isConfirmed && (
           <div className="bg-white ~rounded-[0.74875rem]/[1rem] relative overflow-hidden">
             <div className="bg-main">
               <h2 className="text-white py-[0.5rem] ~text-[1rem]/[1.25rem] font-medium px-[1rem]">
@@ -252,7 +356,7 @@ Email: ${SHOP_ADDRESS.email}`;
             </div>
           </div>
         )}
-        {orderDetails.order_status !== null && (
+        {isConfirmed && (
           <div className="bg-[#c0fac09e] p-[1rem] ~rounded-[0.74875rem]/[1rem]">
             <div className="flex items-start gap-3">
               <div>
@@ -267,8 +371,7 @@ Email: ${SHOP_ADDRESS.email}`;
             </div>
           </div>
         )}
-        {orderDetails.order_status !== null &&
-          orderDetails.order_type === 2 && (
+        {isConfirmed && orderDetails.order_type === 2 && (
             <div className="border border-[#00000014] flex ~gap-[0.5rem]/[0.75rem] ~rounded-[0.74875rem]/[1rem] ~p-[0.5rem]/[0.75rem]">
               <div>
                 <Location className="w-[1rem] shrink-0 text-main" />

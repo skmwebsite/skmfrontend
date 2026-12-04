@@ -3,20 +3,22 @@ import HeroSection from "./_components/Hero";
 import { metaTagsApi } from "@/src/api/meta-tags";
 import { Metadata } from "next";
 
+export const revalidate = 60;
+
 export async function generateMetadata(): Promise<Metadata> {
   const metaTagDTO = await metaTagsApi.getContactUsTags();
 
   const seo = metaTagDTO;
 
-  if (!seo) return {};
-
   return {
-    title: seo.meta_title,
-    description: seo.meta_description,
+    title: seo?.meta_title || "Contact Us | Shree Kakaji Masale",
+    description:
+      seo?.meta_description ||
+      "Get in touch with Shree Kakaji Masale for orders, bulk enquiries and support. We are happy to help with your questions.",
     alternates: {
       canonical: `/contact-us`,
     },
-    keywords: seo.meta_keywords,
+    keywords: seo?.meta_keywords,
   };
 }
 const page = () => {

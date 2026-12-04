@@ -5,13 +5,15 @@ import errorPng from "@public/images/404.png";
 import Badge from "../components/Badge";
 import Link from "next/link";
 import Arrow from "../components/svg/Arrow";
+import CartProviders from "../provider/CartProviders";
 export default function NotFound() {
   return (
-    <>
+    <CartProviders>
       <Header />
       <div className="~pt-[1rem]/[1.5rem] ~px-[0.75rem]/[1.5rem]  2xl:~px-[-10.75rem]/[15rem] ">
         <div className="h-[93svh] rounded-[1rem] flex flex-col items-center justify-center bg-[#F8F5EE] ">
           <Image
+            sizes="260px"
             src={errorPng}
             className="~size-[12rem]/[16.25rem] shrink-0 object-cover"
             alt=""
@@ -42,6 +44,6 @@ export default function NotFound() {
         </div>
       </div>
       <Footer />
-    </>
+    </CartProviders>
   );
 }

@@ -1,12 +1,13 @@
 import Image from "next/image";
 
-import collection from "@public/images/about.png";
+import collection from "@public/images/about.webp";
 import Badge from "@/src/components/Badge";
 const HeroSection = () => {
   return (
     <div>
       <div className=" w-full  overflow-hidden rounded-[1rem] justify-center flex items-center bg-[#F8F5EE] ~h-[27.9375rem]/[29.0625rem] relative">
         <Image
+          sizes="(min-width: 768px) 50vw, 100vw"
           alt=""
           src={collection}
           className=" absolute md:~right-[0]/[-1.5rem] max-md:bottom-[-3rem] md:rotate-0 rotate-90 ~h-[13.7558279037rem]/[29.9045696259rem] w-auto"

@@ -399,7 +399,7 @@ const Delivery = ({
     },
     onError: (error: Error) => {
       console.error("Order creation failed:", error);
-      toast.error("Failed to create order. Please try again.");
+      toast.error(error.message || "Failed to create order. Please try again.");
     },
   });
 
@@ -459,7 +459,7 @@ const Delivery = ({
       return;
     }
 
-    if (orderType === 1 && !addressData?.customer_address) {
+    if (!addressData?.customer_address) {
       setCurrentView("address");
       return;
     }
@@ -620,7 +620,8 @@ const Delivery = ({
 
           {createOrderMutation.isError && (
             <div className="mt-3 p-2 bg-red-50 border border-red-200 rounded text-red-600 text-[0.75rem] text-center">
-              Failed to create order. Please try again.
+              {createOrderMutation.error?.message ||
+                "Failed to create order. Please try again."}
             </div>
           )}
         </div>
@@ -762,7 +763,8 @@ const Delivery = ({
 
         {createOrderMutation.isError && (
           <div className="mt-3 p-2 bg-red-50 border border-red-200 rounded text-red-600 text-[0.75rem] text-center">
-            Failed to create order. Please try again.
+            {createOrderMutation.error?.message ||
+              "Failed to create order. Please try again."}
           </div>
         )}
       </div>

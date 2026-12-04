@@ -1,5 +1,17 @@
+import { Metadata } from "next";
 import Link from "next/link";
 import React from "react";
+
+export const revalidate = 60;
+
+export const metadata: Metadata = {
+  title: "Privacy Policy | Shree Kakaji Masale",
+  description:
+    "How Shree Kakaji Masale collects, uses and protects your personal data, in line with the Digital Personal Data Protection Act, 2023.",
+  alternates: {
+    canonical: "/privacy-and-policy",
+  },
+};
 
 const PrivacyPolicyPage = () => {
   return (
@@ -150,11 +162,11 @@ const PrivacyPolicyPage = () => {
               <span className="">
                 {" "}
                 <Link
-                  href={"mailto:shreekakajimasale@gmail.com"}
+                  href={"mailto:shreekakajimasalensk@gmail.com"}
                   target="_blank"
                   className="text-main font-medium hover:underline"
                 >
-                  shreekakajimasale@gmail.com
+                  shreekakajimasalensk@gmail.com
                 </Link>
               </span>
             </p>

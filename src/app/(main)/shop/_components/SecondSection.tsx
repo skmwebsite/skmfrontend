@@ -18,7 +18,12 @@ type Props = {
 // matches on one page rather than paginating.
 const SEARCH_PER_PAGE = 50;
 
-const SecondSection = ({ menuitems }: Props) => {
+const SecondSection = ({ menuitems: initialMenuItems }: Props) => {
+  const [fetchedMenuItems, setFetchedMenuItems] = useState<TShop[]>([]);
+  const [isRetrying, setIsRetrying] = useState(false);
+  const menuitems =
+    initialMenuItems.length > 0 ? initialMenuItems : fetchedMenuItems;
+
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -267,8 +272,32 @@ const SecondSection = ({ menuitems }: Props) => {
     );
   };
 
+  const handleRetry = async () => {
+    setIsRetrying(true);
+    const result = await frontendApi.getShopPage();
+    setFetchedMenuItems(result ?? []);
+    setIsRetrying(false);
+  };
+
   if (menuitems.length === 0 && !isSearching) {
-    return null;
+    return (
+      <div className="flex min-h-[60vh] w-full flex-col items-center justify-center gap-[0.75rem] ~px-[0.75rem]/[1.5rem] text-center">
+        <p className="~text-[1rem]/[1.5rem] font-medium text-redcolor/70">
+          We couldn&apos;t load our menu right now.
+        </p>
+        <p className="~text-[0.75rem]/[1rem] font-medium text-redcolor/50">
+          Please check your connection and try again.
+        </p>
+        <button
+          type="button"
+          onClick={handleRetry}
+          disabled={isRetrying}
+          className="rounded-full bg-main text-white ~px-[1rem]/[1.5rem] py-[0.625rem] ~text-[0.75rem]/[1rem] font-medium disabled:opacity-50"
+        >
+          {isRetrying ? "Retrying..." : "Retry"}
+        </button>
+      </div>
+    );
   }
 
   // Skeleton grid shown while an API-backed search is in flight.

@@ -1,6 +1,6 @@
 import React, { createContext, useState } from "react";
 import { deepClone, formatCurrency, hash } from "../lib/helpers";
-import useCartStorage from "../lib/storage";
+import { readStoredCart, writeStoredCart } from "../lib/storage";
 
 const defaultCartId = "shree-kakaji-masale-cart";
 const defaultCurrency = "INR";
@@ -23,7 +23,9 @@ export type Item = {
   isFreeItem?: boolean;
   linkedItemId?: string;
   variantUnit?: string;
+  variantId?: number;
   variantName?: string | number;
+  variantBasePrice?: number;
   category_has_offer?: number;
   max_quantity?: number;
   primary_quantity_in_grm?: number;
@@ -157,7 +159,8 @@ export type CartProviderState = {
 
   updateItem: (item: Item, quantityChange: number) => void;
   removeItem: (item: Item) => void;
-  getItem: (item: Item) => Item | undefined;
+  getItem: (item: Partial<Item>) => Item | undefined;
+  replaceItems: (items: Item[]) => void;
   items: Item[];
 
   addDiscount: (discount: Discount) => void;
@@ -191,6 +194,8 @@ export type CartProviderState = {
 
 export type Actions =
   | { type: "ADD_ITEM"; payload: Item }
+  | { type: "HYDRATE"; payload: CartProviderState }
+  | { type: "REPLACE_ITEMS"; payload: Item[] }
   | { type: "REMOVE_ITEM"; itemId: Item["itemId"] }
   | { type: "UPDATE_ITEM"; itemId: Item["itemId"]; payload: Partial<Item> }
   | { type: "ADD_DISCOUNT"; payload: Discount }
@@ -200,6 +205,33 @@ export type Actions =
   | { type: "EMPTY_CART" }
   | { type: "CLEAR_CART_META" }
   | { type: "SET_CART_META"; payload: Metadata };
+
+const buildEmptyState = (): CartProviderState =>
+  ({
+    ...initialState,
+    cartId: cartIdentifier,
+    currency: cartCurrency,
+    locale: cartLocale,
+    items: [],
+    metadata: {},
+  }) as CartProviderState;
+
+const parseStoredCart = (raw: string | null): CartProviderState | null => {
+  if (!raw) return null;
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    if (
+      parsed &&
+      typeof parsed === "object" &&
+      Array.isArray((parsed as Partial<CartProviderState>).items)
+    ) {
+      return parsed as CartProviderState;
+    }
+  } catch {
+    return null;
+  }
+  return null;
+};
 
 // Create and export context
 const CartContext = createContext<CartProviderState | undefined>(
@@ -292,6 +324,22 @@ const manageFreeItems = (items: Item[]): Item[] => {
 };
 const reducer = (state: CartProviderState, action: Actions) => {
   switch (action.type) {
+    case "HYDRATE": {
+      return updateState(action.payload, action.payload.items);
+    }
+
+    case "REPLACE_ITEMS": {
+      const items = manageFreeItems(action.payload).map((item) => {
+        if (!item.isFreeItem) return item;
+        const previous = state.items.find(
+          (existing) =>
+            existing.isFreeItem && existing.cartItemKey === item.cartItemKey,
+        );
+        return previous ? { ...item, itemId: previous.itemId } : item;
+      });
+      return updateState(state, items);
+    }
+
     case "ADD_ITEM": {
       const items = manageFreeItems([...state.items, action.payload]);
       return updateState(state, items);
@@ -532,7 +580,7 @@ const calculateShipping = (shipping: Shipping | undefined) => {
   return shipping.cost;
 };
 
-const generateHash = (item: Partial<Item>) => {
+export const generateHash = (item: Partial<Item>) => {
   const itemToHash = {
     id: item.id,
     variantId: item.variantId,
@@ -565,10 +613,6 @@ export const CartProvider: React.FC<{
     freeQuantity: number;
     purchasedQuantity: number;
   }) => void;
-  storage?: (
-    key: string,
-    initialValue: string,
-  ) => [string, (value: string | ((prev: string) => string)) => void];
 }> = ({
   children,
   cartId,
@@ -584,7 +628,6 @@ export const CartProvider: React.FC<{
   onEmptyCart,
   onMetadataUpdate,
   onFreeItemAdded,
-  storage = useCartStorage,
 }) => {
   const [isCartOpen, setIsCartOpen] = useState(false);
 
@@ -593,28 +636,41 @@ export const CartProvider: React.FC<{
   cartIdentifier = cartId ? cartId : defaultCartId;
   cartCurrency = currency ? currency : defaultCurrency;
   cartLocale = locale ? locale : defaultLocale;
-  const [cartState, setCart] = storage(
-    cartIdentifier,
-    JSON.stringify({
-      ...initialState,
-      cartId: cartIdentifier,
-      currency: cartCurrency,
-      locale: cartLocale,
-      items: [],
-      discount: {},
-      shipping: {},
-      metadata: {},
-    }),
+  const [state, dispatch] = React.useReducer(reducer, null, () =>
+    buildEmptyState(),
   );
+  const [isHydrated, setIsHydrated] = React.useState(false);
 
-  const [state, dispatch] = React.useReducer(reducer, JSON.parse(cartState));
+  React.useEffect(() => {
+    const stored = parseStoredCart(readStoredCart(cartIdentifier));
+    if (stored) {
+      dispatch({ type: "HYDRATE", payload: stored });
+    }
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- the stored cart can only be read after mount so the server and first client render match
+    setIsHydrated(true);
+
+    const handleStorage = (event: StorageEvent) => {
+      if (event.key !== cartIdentifier) return;
+      const synced = parseStoredCart(event.newValue);
+      if (synced) {
+        dispatch({ type: "HYDRATE", payload: synced });
+      }
+    };
+
+    window.addEventListener("storage", handleStorage);
+    return () => window.removeEventListener("storage", handleStorage);
+  }, []);
+
+  React.useEffect(() => {
+    if (isHydrated) {
+      writeStoredCart(cartIdentifier, JSON.stringify(state));
+    }
+  }, [state, isHydrated]);
 
   // Use useRef to track previous free items (FIX for infinite loop)
   const previousFreeItemsRef = React.useRef<Item[]>([]);
 
   React.useEffect(() => {
-    setCart(JSON.stringify(state));
-
     // Check for newly added free items
     const currentFreeItems = state.items.filter(
       (item: Item) => item.isFreeItem,
@@ -657,7 +713,7 @@ export const CartProvider: React.FC<{
 
     // Update the ref with current free items (doesn't trigger re-render)
     previousFreeItemsRef.current = currentFreeItems;
-  }, [state, setCart, onFreeItemAdded]); // Removed previousFreeItems from dependencies
+  }, [state, onFreeItemAdded]);
 
   const updateItem = (item: Item, quantityChange: number) => {
     const newItem = deepClone(item);
@@ -841,7 +897,11 @@ export const CartProvider: React.FC<{
     onEmptyCart?.(state.items);
   };
 
-  const getItem = (item: Item) => {
+  const replaceItems = React.useCallback((items: Item[]) => {
+    dispatch({ type: "REPLACE_ITEMS", payload: items });
+  }, []);
+
+  const getItem = (item: Partial<Item>) => {
     const itemCopy = deepClone(item);
     const itemHash = generateHash(itemCopy);
     return state.items.find((i: Item) => i.itemId === itemHash);
@@ -857,6 +917,7 @@ export const CartProvider: React.FC<{
         updateItem,
         removeItem,
         getItem,
+        replaceItems,
         setMetadata,
         clearMetadata,
         addDiscount,

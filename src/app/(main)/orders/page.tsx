@@ -2,6 +2,8 @@ import { Metadata } from "next";
 import HeroSection from "./_components/Hero";
 import OrdersList from "./_components/OrdersList";
 
+export const revalidate = 60;
+
 export const metadata: Metadata = {
   title: "My Orders | Shree Kakaji Masale",
   description:

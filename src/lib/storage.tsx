@@ -1,32 +1,17 @@
-import React from "react";
+export const readStoredCart = (key: string): string | null => {
+  try {
+    return window.localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+};
 
-export default function useCartStorage(
-  key: string,
-  initialValue: string
-): [string, (value: ((prev: string) => string) | string) => void] {
-  const [storedValue, setStoredValue] = React.useState(() => {
-    try {
-      const item =
-        typeof window !== "undefined" && window.localStorage.getItem(key);
-
-      return item ? item : initialValue;
-    } catch (_) {
-      return initialValue;
+export const writeStoredCart = (key: string, value: string): void => {
+  try {
+    if (window.localStorage.getItem(key) !== value) {
+      window.localStorage.setItem(key, value);
     }
-  });
-
-  const setValue = (value: ((prev: string) => string) | string) => {
-    try {
-      const valueToStore =
-        typeof value === "function" ? value(storedValue) : value;
-
-      setStoredValue(valueToStore);
-
-      window.localStorage.setItem(key, valueToStore);
-    } catch (error) {
-      console.log(error);
-    }
-  };
-
-  return [storedValue, setValue];
-}
+  } catch (error) {
+    console.log(error);
+  }
+};

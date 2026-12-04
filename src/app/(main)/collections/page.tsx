@@ -5,22 +5,22 @@ import { frontendApi } from "@/src/api/api";
 import { TCategories } from "@/src/api/type";
 import { Metadata } from "next";
 import { metaTagsApi } from "@/src/api/meta-tags";
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 export async function generateMetadata(): Promise<Metadata> {
   const metaTagDTO = await metaTagsApi.getCategoriesTags();
 
   const seo = metaTagDTO;
 
-  if (!seo) return {};
-
   return {
-    title: seo.meta_title,
-    description: seo.meta_description,
+    title: seo?.meta_title || "Spice Collections | Shree Kakaji Masale",
+    description:
+      seo?.meta_description ||
+      "Browse the Shree Kakaji Masale collections: freshly ground masalas, spice blends, dry fruits, tea and more, made with natural ingredients.",
     alternates: {
       canonical: `/collections`,
     },
-    keywords: seo.meta_keywords,
+    keywords: seo?.meta_keywords,
   };
 }
 

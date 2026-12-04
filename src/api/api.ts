@@ -109,8 +109,10 @@ export const frontendApi = {
       );
       return response.data.data;
     } catch (error) {
-      console.log(error);
-      return null;
+      if (isAxiosError(error) && error.response?.status === 404) {
+        return null;
+      }
+      throw error;
     }
   },
   EnquiryForm: async (formData: object) => {
@@ -127,6 +129,7 @@ export const frontendApi = {
   customerSendOTP: async (body: {
     phone_code: string;
     phone_number: string;
+    cf_turnstile_response: string;
   }): Promise<{
     success: boolean;
     message: string;
@@ -141,6 +144,9 @@ export const frontendApi = {
       return response.data;
     } catch (error) {
       console.log(error);
+      if (isAxiosError(error) && error.response?.data?.message) {
+        return { success: false, message: error.response.data.message };
+      }
       return null;
     }
   },
@@ -263,12 +269,17 @@ export const frontendApi = {
     status: string;
   } | null> => {
     try {
-      const response = await authClient.post("/create-order", body);
+      const response = await authClient.post("/create-order", body, {
+        timeout: 30000,
+      });
       // console.log(response);
       return response.data;
     } catch (error) {
       console.error("Error creating order:", error);
-      return null;
+      throw new Error(
+        (isAxiosError(error) && error.response?.data?.message) ||
+          "Failed to create order",
+      );
     }
   },
   getOrderHistory: async (params?: {
@@ -321,7 +332,9 @@ export const frontendApi = {
     message: string;
   } | null> => {
     try {
-      const response = await axiosClient.get("/delivery-acceptance-status");
+      const response = await axiosClient.get("/delivery-acceptance-status", {
+        timeout: 3000,
+      });
       return response.data;
     } catch (error) {
       console.error("Error checking order availability:", error);

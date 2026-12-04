@@ -1,9 +1,12 @@
 "use client";
 import { useMutation } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { Turnstile, TurnstileInstance } from "@marsidev/react-turnstile";
 import { toast } from "react-hot-toast";
 import CustomOtpInput from "../CustomOtpInput";
 import { useAuth } from "@/src/hooks/useAuth";
+
+const SITE_KEY = process.env.NEXT_PUBLIC_CLOUDFLARE_SITE_KEY || "";
 
 interface LoginOTPFormProps {
   onOTPVerified: () => void;
@@ -12,6 +15,8 @@ const LoginOTPForm = ({ onOTPVerified }: LoginOTPFormProps) => {
   const { verifyOTP, login, tempData } = useAuth();
   const [otp, setOtp] = useState("");
   const [timer, setTimer] = useState(45);
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+  const turnstileRef = useRef<TurnstileInstance>(null);
 
   useEffect(() => {
     if (timer > 0) {
@@ -42,6 +47,7 @@ const LoginOTPForm = ({ onOTPVerified }: LoginOTPFormProps) => {
       login({
         phone_code: tempData?.phone_code || "",
         phone_number: tempData?.phone_number || "",
+        cf_turnstile_response: captchaToken || "",
       }),
     onSuccess: (response) => {
       if (response.success) {
@@ -57,6 +63,10 @@ const LoginOTPForm = ({ onOTPVerified }: LoginOTPFormProps) => {
         id: "otp-auth",
       });
     },
+    onSettled: () => {
+      setCaptchaToken(null);
+      turnstileRef.current?.reset();
+    },
   });
 
   const handleSubmit = () => {
@@ -68,6 +78,10 @@ const LoginOTPForm = ({ onOTPVerified }: LoginOTPFormProps) => {
 
   const handleResend = () => {
     if (!tempData || timer > 0 || resendOtpMutation.isPending) {
+      return;
+    }
+    if (!captchaToken) {
+      toast.error("Please complete the captcha", { id: "otp-auth" });
       return;
     }
     resendOtpMutation.mutate();
@@ -100,6 +114,15 @@ const LoginOTPForm = ({ onOTPVerified }: LoginOTPFormProps) => {
                 <CustomOtpInput otp={otp} setOtp={setOtp} />
               </div>
             </div>
+
+            <Turnstile
+              ref={turnstileRef}
+              siteKey={SITE_KEY}
+              onSuccess={setCaptchaToken}
+              onExpire={() => setCaptchaToken(null)}
+              onError={() => setCaptchaToken(null)}
+              className="mx-auto ~pb-[1rem]/[2rem]"
+            />
 
             <div className="~pb-[6rem]/[9.438rem] flex sm:flex-row flex-col-reverse justify-center gap-[1rem]">
               <button

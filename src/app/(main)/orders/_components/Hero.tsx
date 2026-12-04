@@ -1,6 +1,6 @@
 import Image from "next/image";
 
-import banner from "@public/assets/shop-banner.png";
+import banner from "@public/assets/shop-banner.webp";
 import Badge from "@/src/components/Badge";
 
 const HeroSection = () => {
@@ -8,6 +8,7 @@ const HeroSection = () => {
     <div className="~px-[0.75rem]/[1.5rem] 2xl:~px-[-10.75rem]/[15rem]">
       <div className="w-full overflow-hidden rounded-[1rem] justify-center flex items-center bg-[#F8F5EE] ~h-[15rem]/[20rem] relative">
         <Image
+          sizes="(min-width: 768px) 50vw, 100vw"
           alt=""
           src={banner}
           className="absolute rotate-180 max-md:rotate-[-90deg] scale-x-[-1] right-0 max-md:~bottom-[-9rem]/[-100rem] h-auto w-full md:h-[29.9045696259rem] md:w-auto"

@@ -10,31 +10,32 @@ import { AuthProvider } from "../provider/AuthProvider";
 import { absoluteBaseUrl } from "../utils/BaseUrl";
 import { metaTagsApi } from "../api/meta-tags";
 
+const metadataBase = new URL(absoluteBaseUrl);
+
 const inter = Inter({
   variable: "--font-inter",
   subsets: ["latin"],
 });
 
 export async function generateMetadata(): Promise<Metadata> {
-  const metaTagDTO = await metaTagsApi.getGeneralTags();
-  const seo = metaTagDTO;
-
-  if (!seo) {
-    return {
-      title: "Shree Kakaji Masale Shop Now",
-      description:
-        "Shree Kakaji Masale delivers authentic, natural spices with a commitment to quality, sustainability, and trusted supply chain partnerships.",
-      metadataBase: new URL(absoluteBaseUrl),
-      robots: { index: true, follow: true },
-    };
-  }
+  const seo = await metaTagsApi.getGeneralTags();
 
   return {
-    title: seo.meta_title,
-    description: seo.meta_description,
-    keywords: seo.meta_keywords,
-    metadataBase: new URL(absoluteBaseUrl),
+    title: seo?.meta_title || "Shree Kakaji Masale Shop Now",
+    description:
+      seo?.meta_description ||
+      "Shree Kakaji Masale delivers authentic, natural spices with a commitment to quality, sustainability, and trusted supply chain partnerships.",
+    keywords: seo?.meta_keywords,
+    metadataBase,
     robots: { index: true, follow: true },
+    openGraph: {
+      type: "website",
+      siteName: "Shree Kakaji Masale",
+      locale: "en_IN",
+    },
+    twitter: {
+      card: "summary_large_image",
+    },
   };
 }
 

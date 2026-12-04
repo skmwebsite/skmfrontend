@@ -8,19 +8,9 @@ export function useMediaQuery(
   query: string,
   { defaultValue = false }: UseMediaQueryOptions = {}
 ): boolean {
-  const isServer = typeof window === "undefined";
-  const [matches, setMatches] = useState<boolean>(() => {
-    if (isServer) {
-      return defaultValue;
-    }
-    return window.matchMedia(query).matches;
-  });
+  const [matches, setMatches] = useState<boolean>(defaultValue);
 
   useEffect(() => {
-    if (isServer) {
-      return;
-    }
-
     const mediaQueryList = window.matchMedia(query);
     const updateMatch = () => {
       setMatches(mediaQueryList.matches);
@@ -28,18 +18,20 @@ export function useMediaQuery(
 
     updateMatch();
 
-    // biome-ignore lint/nursery/noUnusedExpressions: No changes
-    mediaQueryList.addEventListener === undefined
-      ? mediaQueryList.addEventListener("change", updateMatch)
-      : mediaQueryList.addListener(updateMatch);
+    if (mediaQueryList.addEventListener === undefined) {
+      mediaQueryList.addListener(updateMatch);
+    } else {
+      mediaQueryList.addEventListener("change", updateMatch);
+    }
 
     return () => {
-      // biome-ignore lint/nursery/noUnusedExpressions: No changes
-      mediaQueryList.removeEventListener === undefined
-        ? mediaQueryList.removeEventListener("change", updateMatch)
-        : mediaQueryList.removeListener(updateMatch);
+      if (mediaQueryList.removeEventListener === undefined) {
+        mediaQueryList.removeListener(updateMatch);
+      } else {
+        mediaQueryList.removeEventListener("change", updateMatch);
+      }
     };
-  }, [query, isServer]);
+  }, [query]);
 
   return matches;
 }

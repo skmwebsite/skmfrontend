@@ -1,8 +1,11 @@
 import { BaseUrl } from "@/src/utils/BaseUrl";
 import axios from "axios";
 
+const REQUEST_TIMEOUT_MS = 8000;
+
 export const axiosClient = axios.create({
   baseURL: `${BaseUrl}api/`,
+  timeout: REQUEST_TIMEOUT_MS,
   headers: {
     "Content-Type": "application/json",
     Accept: "application/json",
@@ -13,6 +16,7 @@ export const axiosClient = axios.create({
 
 export const authClient = axios.create({
   baseURL: "/api/session/",
+  timeout: REQUEST_TIMEOUT_MS,
   headers: {
     "Content-Type": "application/json",
     Accept: "application/json",

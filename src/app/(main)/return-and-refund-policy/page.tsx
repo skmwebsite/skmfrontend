@@ -1,4 +1,16 @@
+import { Metadata } from "next";
 import React from "react";
+
+export const revalidate = 60;
+
+export const metadata: Metadata = {
+  title: "Returns, Refunds & Replacement Policy | Shree Kakaji Masale",
+  description:
+    "When and how you can request a return, refund or replacement for products bought from Shree Kakaji Masale.",
+  alternates: {
+    canonical: "/return-and-refund-policy",
+  },
+};
 
 const ReturnsRefundsPage = () => {
   return (

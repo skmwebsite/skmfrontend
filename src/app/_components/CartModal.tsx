@@ -15,7 +15,7 @@ import {
 } from "@headlessui/react";
 import Image from "next/image";
 import Link from "next/link";
-import { Fragment, useEffect, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import Arrow from "@/src/components/svg/Arrow";
 import { useAuth } from "@/src/hooks/useAuth";
 import { AnimatePresence, motion } from "motion/react";
@@ -28,6 +28,7 @@ import { frontendApi } from "@/src/api/api";
 import ChevronDown from "@/src/components/svg/ChevronDown";
 import toast from "react-hot-toast";
 import PickUp from "@/src/components/svg/PickUp";
+import { refreshCartItems } from "@/src/hooks/cartRefresh";
 
 type View = "cart" | "login" | "otp" | "pickup" | "address" | "delivery";
 interface CustomerAddress {
@@ -71,8 +72,14 @@ const CartModal = () => {
     items,
     removeItem,
     updateItem,
+    replaceItems,
     cartNetTotal,
   } = useCart();
+  const itemsRef = useRef(items);
+
+  useEffect(() => {
+    itemsRef.current = items;
+  }, [items]);
 
   const { isLoggedIn, tempData } = useAuth();
   const [orderSuccess, setOrderSuccess] = useState(false);
@@ -212,6 +219,36 @@ const CartModal = () => {
       setCurrentView("cart");
     }
   }, [isCartOpen]);
+
+  useEffect(() => {
+    if (!isCartOpen || itemsRef.current.length === 0) return;
+
+    let cancelled = false;
+    frontendApi.getShopPage().then((shop) => {
+      if (cancelled || !shop) return;
+
+      const refreshed = refreshCartItems(
+        itemsRef.current,
+        shop.flatMap((category) => category.products),
+      );
+      if (!refreshed.changed) return;
+
+      replaceItems(refreshed.items);
+      refreshed.priceChanges.forEach(({ title, from, to }) => {
+        toast(`Price of ${title} changed from ₹${from} to ₹${to}`);
+      });
+      refreshed.capped.forEach(({ title, quantity }) => {
+        toast(`Quantity of ${title} reduced to ${quantity}, the maximum available`);
+      });
+      refreshed.removed.forEach((title) => {
+        toast.error(`${title} is no longer available and was removed`);
+      });
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [isCartOpen, replaceItems]);
 
   useEffect(() => {
     const checkOrderAvailability = async () => {
@@ -440,6 +477,7 @@ const CartModal = () => {
                                   >
                                     <div className="~w-[3.4140930176rem]/[7.5rem] shrink-0 overflow-hidden  h-auto relative bg-[#FFF5E7] rounded-[0.25rem] ">
                                       <Image
+                                        sizes="120px"
                                         fill
                                         className="object-cover"
                                         src={item.image}
@@ -788,6 +826,7 @@ const CartModal = () => {
                           ) : (
                             <div className="flex flex-col h-full pb-[40%] items-center justify-center">
                               <Image
+                                sizes="192px"
                                 src={bag}
                                 alt=""
                                 className="~size-[7.9375rem]/[12rem] shrink-0 object-cover"
@@ -906,7 +945,7 @@ const CartModal = () => {
                           {" "}
                           <Delivery
                             orderType={orderType}
-                            promoCode={promoCode}
+                            promoCode={promoData ? promoCode : ""}
                             totalAfterDiscount={calculateFinalTotal()}
                             orderSuccess={orderSuccess}
                             setOrderSuccess={setOrderSuccess}

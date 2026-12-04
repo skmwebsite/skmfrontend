@@ -59,6 +59,7 @@ export const showCustomItemToast = ({
         <div className="relative flex  gap-[0.5rem] items-center overflow-hidden  w-full">
           <div className=" ~size-[4rem]/[4.125rem] bg-[#FFF5E7] rounded-[0.25rem]  relative  shrink-0 ">
             <Image
+              sizes="66px"
               alt={item.name || "Item Image"}
               className="object-contain"
               fill

@@ -114,14 +114,17 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   const login = async ({
     phone_code,
     phone_number,
+    cf_turnstile_response,
   }: {
     phone_code: string;
     phone_number: string;
+    cf_turnstile_response: string;
   }): Promise<{ success: boolean; message: string }> => {
     try {
       const response = await frontendApi.customerSendOTP({
         phone_code,
         phone_number,
+        cf_turnstile_response,
       });
       if (!(response?.success && response.data?.token)) {
         return {

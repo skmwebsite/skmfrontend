@@ -101,25 +101,49 @@ const getPromoInfo = (
   };
 };
 
-const generateMatchingKey = (
+export const buildCartLineIdentity = (
   item: TProduct,
   selectedVariant?: any,
   customIngredients?: CustomIngredient[] | null,
   selectedSpiceLevel?: any,
   grinding?: string | null,
-): string => {
-  const variantKey = selectedVariant?.id
-    ? `-variant-${selectedVariant.id}`
-    : "";
+  spiceLevelPrice?: number,
+) => {
+  let ingredientsForCart = customIngredients;
+  if (
+    item.product_type === 2 &&
+    (!customIngredients || customIngredients.length === 0) &&
+    selectedVariant?.ingredients
+  ) {
+    ingredientsForCart = selectedVariant.ingredients.map((ingredient: any) => ({
+      id: ingredient.id,
+      name: ingredient.raw_material_name || ingredient.name,
+      qty: parseFloat(ingredient.quantity) || 0,
+      unit: ingredient.unit || "gm",
+      pricePerUnit: 0,
+      raw_material_id: ingredient.raw_material_id,
+      rawMaterials: ingredient.raw_materials || [], // Include raw_materials for weight calculation
+    }));
+  }
 
-  const ingredientsKey = customIngredients?.length
-    ? `-ing-${customIngredients
-        .sort((a, b) => a.id - b.id)
-        .map((i) => `${i.id}-${i.qty}`)
-        .join("_")}`
-    : "";
-
-  return `${item.id}${variantKey}${ingredientsKey}`;
+  return {
+    id: item.id,
+    variantId: selectedVariant?.id,
+    variantName: String(
+      selectedVariant?.formatted_name || selectedVariant?.name || "",
+    ),
+    variantUnit: selectedVariant?.formatted_unit || selectedVariant?.unit || "",
+    customIngredients: ingredientsForCart,
+    spiceLevel: selectedSpiceLevel
+      ? {
+          id: selectedSpiceLevel.id,
+          level: selectedSpiceLevel.level,
+          price: spiceLevelPrice || selectedSpiceLevel.price,
+          quantity_in_gm: selectedSpiceLevel.quantity_in_gm || "0",
+        }
+      : undefined,
+    grinding: grinding || undefined,
+  };
 };
 
 const generateCartItemKey = (
@@ -130,19 +154,22 @@ const generateCartItemKey = (
   grinding?: string | null,
   price?: number,
 ): string => {
-  const baseKey = generateMatchingKey(
-    item,
-    selectedVariant,
-    customIngredients,
-    selectedSpiceLevel,
-    grinding,
-  );
+  const variantKey = selectedVariant?.id
+    ? `-variant-${selectedVariant.id}`
+    : "";
+  const ingredientsKey = customIngredients?.length
+    ? `-ing-${[...customIngredients]
+        .sort((a, b) => a.id - b.id)
+        .map((i) => `${i.id}-${i.qty}`)
+        .join("_")}`
+    : "";
+  const baseKey = `${item.id}${variantKey}${ingredientsKey}-spice-${selectedSpiceLevel?.id ?? 0}-grind-${grinding || "No"}`;
   const priceKey = price !== undefined ? `-price-${price.toFixed(2)}` : "";
   return `${baseKey}${priceKey}`;
 };
 
 export const useMenuCart = () => {
-  const { updateItem, items, openCart } = useCart();
+  const { updateItem, getItem, items, openCart } = useCart();
 
   const updateCart = (
     item: TProduct,
@@ -163,30 +190,15 @@ export const useMenuCart = () => {
       customIngredientsTotal?: number;
     },
   ) => {
-    // Generate matching key WITHOUT price for finding existing items
-    const matchingKey = generateMatchingKey(
+    const lineIdentity = buildCartLineIdentity(
       item,
       selectedVariant,
       customIngredients,
+      selectedSpiceLevel,
+      grinding,
+      priceDetails?.spiceLevelPrice,
     );
-
-    // Find existing item using the matching key (without price)
-    const existingItem = items.find((cartItem) => {
-      // Generate matching key for the cart item
-      const variantKey = cartItem.variantId
-        ? `-variant-${cartItem.variantId}`
-        : "";
-
-      const ingredientsKey = cartItem.customIngredients?.length
-        ? `-ing-${cartItem.customIngredients
-            .sort((a: any, b: any) => a.id - b.id)
-            .map((i: any) => `${i.id}-${i.qty}`)
-            .join("_")}`
-        : "";
-
-      const cartItemMatchingKey = `${cartItem.id}${variantKey}${ingredientsKey}`;
-      return cartItemMatchingKey === matchingKey;
-    });
+    const existingItem = getItem(lineIdentity);
 
     const maxQuantity = item.max_quantity || 15;
 
@@ -256,31 +268,10 @@ export const useMenuCart = () => {
       totalPrice,
     );
 
-    // For type 2 products without customization, use default ingredients from variant
-    let ingredientsForCart = customIngredients;
     const wasActuallyCustomized =
       !!customIngredients && customIngredients.length > 0;
 
-    if (
-      item.product_type === 2 &&
-      (!customIngredients || customIngredients.length === 0) &&
-      selectedVariant?.ingredients
-    ) {
-      ingredientsForCart = selectedVariant.ingredients.map(
-        (ingredient: any) => ({
-          id: ingredient.id,
-          name: ingredient.raw_material_name || ingredient.name,
-          qty: parseFloat(ingredient.quantity) || 0,
-          unit: ingredient.unit || "gm",
-          pricePerUnit: 0,
-          raw_material_id: ingredient.raw_material_id,
-          rawMaterials: ingredient.raw_materials || [], // Include raw_materials for weight calculation
-        }),
-      );
-    }
-
     const cartItem = {
-      id: item.id,
       tax: "0",
       cartItemKey: cartItemKey,
       image: item.thumbnail_image,
@@ -290,24 +281,10 @@ export const useMenuCart = () => {
       description: item.description,
       price: totalPrice,
       productType: String(item.product_type),
-      variantId: selectedVariant?.id,
-      variantName: String(
-        selectedVariant?.formatted_name || selectedVariant?.name || "",
-      ),
-      variantUnit:
-        selectedVariant?.formatted_unit || selectedVariant?.unit || "",
+      ...lineIdentity,
+      variantBasePrice: selectedVariant?.price,
       primary_quantity_in_grm: selectedVariant?.primary_quantity_in_grm || 0,
-      customIngredients: ingredientsForCart,
       hasCustomizedIngredients: wasActuallyCustomized,
-      spiceLevel: selectedSpiceLevel
-        ? {
-            id: selectedSpiceLevel.id,
-            level: selectedSpiceLevel.level,
-            price: priceDetails?.spiceLevelPrice || selectedSpiceLevel.price,
-            quantity_in_gm: selectedSpiceLevel.quantity_in_gm || "0",
-          }
-        : undefined,
-      grinding: grinding || undefined,
       max_quantity: item.max_quantity || 15,
       quantity: (existingItem?.quantity || 0) + quantityChange,
     };
@@ -394,8 +371,26 @@ export const useMenuCart = () => {
     return totalPrice;
   };
 
+  const findCartItem = (
+    item: TProduct,
+    selectedVariant?: any,
+    customIngredients?: CustomIngredient[] | null,
+    selectedSpiceLevel?: any,
+    grinding?: string | null,
+  ) =>
+    getItem(
+      buildCartLineIdentity(
+        item,
+        selectedVariant,
+        customIngredients,
+        selectedSpiceLevel,
+        grinding,
+      ),
+    );
+
   return {
     items,
     updateCart,
+    findCartItem,
   };
 };

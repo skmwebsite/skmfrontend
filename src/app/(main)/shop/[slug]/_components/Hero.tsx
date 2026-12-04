@@ -199,7 +199,7 @@ const Hero = ({ product_details }: Props) => {
   };
 
   const handleConfirmIngredients = (ingredients: any, hasChanges: boolean) => {
-    setCustomizedIngredients(ingredients);
+    setCustomizedIngredients(hasChanges ? ingredients : null);
     setIsCustomized(hasChanges);
     setOpen(false);
   };
@@ -255,7 +255,8 @@ const Hero = ({ product_details }: Props) => {
                 onClick={() => setSelectedImage(image)}
               >
                 <Image
-                  alt={`Thumbnail ${index + 1}`}
+                  sizes="84px"
+                  alt={`${product_details.name} - image ${index + 1}`}
                   className="object-cover"
                   fill
                   src={image}
@@ -279,8 +280,10 @@ const Hero = ({ product_details }: Props) => {
 
             <div className="relative aspect-square">
               <Image
+                sizes="(min-width: 1024px) 60vw, 100vw"
                 src={selectedImage || ""}
-                alt="Product"
+                alt={product_details.name}
+                priority
                 fill
                 className="object-cover transition-transform duration-200 ease-out"
                 style={{
@@ -306,9 +309,9 @@ const Hero = ({ product_details }: Props) => {
               <BestSellerTag variant="inline" className="ml-[0.25rem]" />
             )}
           </div>
-          <h2 className="~text-[1.25rem]/[3rem] tracking-[-0.04em] leading-[120%] ~pt-[0.75rem]/[0.5rem] bg-clip-text text-transparent font-medium bg-gradient-to-b from-[#000000] to-[#666666]">
+          <h1 className="~text-[1.25rem]/[3rem] tracking-[-0.04em] leading-[120%] ~pt-[0.75rem]/[0.5rem] bg-clip-text text-transparent font-medium bg-gradient-to-b from-[#000000] to-[#666666]">
             {product_details.name}
-          </h2>
+          </h1>
 
           <div className="">
             <div>
