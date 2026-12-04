@@ -7,7 +7,7 @@ import { Fragment, useRef, useState } from "react";
 import { Turnstile, TurnstileInstance } from "@marsidev/react-turnstile";
 import { useForm } from "react-hook-form";
 import toast from "react-hot-toast";
-import z from "zod";
+import { z } from "@/src/lib/zod";
 
 interface LoginFormProps {
   onLoginSuccess: () => void;

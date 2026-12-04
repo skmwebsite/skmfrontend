@@ -1,5 +1,6 @@
 "use client";
 import CloseIcon from "@/src/components/svg/CloseIcon";
+import { getSpiceLevelLabel } from "@/src/utils/spiceLevel";
 import DeleteIcon from "@/src/components/svg/DeleteIcon";
 import {
   useCart,
@@ -519,7 +520,7 @@ const CartModal = () => {
                                         )}
                                       </div>
 
-                                      <div className="flex ~my-[0.3rem]/[0.5rem] gap-[0.5rem] ">
+                                      <div className="flex flex-wrap ~my-[0.3rem]/[0.5rem] gap-[0.5rem]">
                                         <div
                                           className={`~text-[0.625rem]/[0.875rem] rounded-[0.3125rem] font-medium tracking-[-0.03em] leading-[120%] ${
                                             item.isFreeItem
@@ -532,6 +533,16 @@ const CartModal = () => {
                                           {/* {item.productType !== "2" &&
                                             String(item.variantUnit)} */}
                                         </div>
+                                        {!item.isFreeItem && item.spiceLevel?.level && (
+                                          <div className="~text-[0.625rem]/[0.875rem] rounded-[0.3125rem] font-medium tracking-[-0.03em] leading-[120%] bg-[#F8F5EE] ~px-[0.75rem]/[0.875rem] ~py-[0.3rem]/[0.375rem]">
+                                            {getSpiceLevelLabel(item.spiceLevel.level)}
+                                          </div>
+                                        )}
+                                        {!item.isFreeItem && item.grinding && (
+                                          <div className="~text-[0.625rem]/[0.875rem] rounded-[0.3125rem] font-medium tracking-[-0.03em] leading-[120%] bg-[#F8F5EE] ~px-[0.75rem]/[0.875rem] ~py-[0.3rem]/[0.375rem]">
+                                            {item.grinding === "Yes" ? "Ground" : "Not ground"}
+                                          </div>
+                                        )}
                                         {item.hasCustomizedIngredients && (
                                           <div className="~text-[0.625rem]/[0.875rem] rounded-[0.3125rem] font-medium tracking-[-0.03em] leading-[120%] bg-[#F8F5EE] ~px-[0.75rem]/[0.875rem] ~py-[0.3rem]/[0.375rem]">
                                             Customized

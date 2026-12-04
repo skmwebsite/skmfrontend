@@ -6,7 +6,7 @@ import { useMutation } from "@tanstack/react-query";
 import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import toast from "react-hot-toast";
-import { z } from "zod";
+import { z } from "@/src/lib/zod";
 import Location from "../svg/Location";
 
 interface CustomerAddress {

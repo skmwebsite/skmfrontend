@@ -21,8 +21,6 @@ const imageOrigins = [
 
 const turnstileOrigin = "https://challenges.cloudflare.com";
 
-// Reported rather than enforced: inline scripts, Lottie and Turnstile can't be
-// fully verified against a strict policy without a browser pass.
 const contentSecurityPolicy = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline' ${turnstileOrigin}`,
@@ -68,11 +66,7 @@ const nextConfig = {
             key: "Permissions-Policy",
             value: "camera=(), microphone=(), geolocation=()",
           },
-          { key: "Content-Security-Policy", value: "frame-ancestors 'none'" },
-          {
-            key: "Content-Security-Policy-Report-Only",
-            value: contentSecurityPolicy,
-          },
+          { key: "Content-Security-Policy", value: contentSecurityPolicy },
         ],
       },
     ];

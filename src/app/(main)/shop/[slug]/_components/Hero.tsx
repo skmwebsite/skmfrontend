@@ -1,5 +1,6 @@
 "use client";
 import React, { useState, useMemo } from "react";
+import { getSpiceLevelLabel } from "@/src/utils/spiceLevel";
 import BestSellerTag from "@/src/components/BestSellerTag";
 import Image from "next/image";
 import BorderRadius from "@/src/components/svg/BorderRadius";
@@ -216,16 +217,6 @@ const Hero = ({ product_details }: Props) => {
     setGrinding(variant?.has_grind === 1 ? grinding : "No");
     setCustomizedIngredients(null);
     setIsCustomized(false);
-  };
-
-  const getSpiceLevelLabel = (level: number) => {
-    const labels: { [key: number]: string } = {
-      1: "No Spice",
-      2: "Less",
-      3: "Medium",
-      4: "Hot",
-    };
-    return labels[level] || "Medium";
   };
 
   const rawText =

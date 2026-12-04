@@ -2,7 +2,7 @@
 import Image from "next/image";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod";
+import { z } from "@/src/lib/zod";
 import collection from "@public/images/shop-banner.webp";
 import Badge from "@/src/components/Badge";
 import { frontendApi } from "@/src/api/api";
